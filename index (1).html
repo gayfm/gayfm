@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAY FM BRASIL — Rádio online 24h no ar</title>
+<meta name="description" content="Pop, eletrônica e as divas de sempre, 24 horas no ar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* ===================== CONFIGURAÇÃO =====================
+   Tudo o que a rádio precisa trocar fica aqui em cima. */
+const CONFIG = {
+  azuracast: "https://admin.gayfm.com.br",   // servidor AzuraCast da rádio
+  estacao:   "gay_fm_br",                    // nome curto da estação no AzuraCast
+  stream:    "https://admin.gayfm.com.br/listen/gay_fm_br/radio.mp3",
+  // Para onde vão os pedidos do formulário (nome, cidade, recado).
+  // Deixe "" para guardar só neste navegador; ou cole um endpoint (ex. Formspree).
+  pedidosEndpoint: "",
+  redes: {
+    instagram: "https://instagram.com/gayfmbrasil",
+    tiktok:    "https://tiktok.com/@gayfmbrasil",
+    youtube:   "https://youtube.com/@gayfmbrasil",
+    site:      "https://gayfm.com.br/"
+  },
+  img: {
+    capa:      "https://media.base44.com/images/public/6b0f65106dbc6eda104392da/acb1fc8885285110dad8b4c0118c7b6e_generated_758efffd.png",
+    nanda:     "https://media.base44.com/images/public/6b0f65106dbc6eda104392da/ef7fcafa8122ffcc2b4f40393ef8f004_generated_649434fc.png",
+    luan:      "https://media.base44.com/images/public/6b0f65106dbc6eda104392da/aa108720a99458d8e183c2915f71c9b8_generated_d1b95aaa.png",
+    valentina: "https://media.base44.com/images/public/6b0f65106dbc6eda104392da/04128d6b9a9b26a6e1e1f3af75c1d4d0_generated_296bab51.png",
+    mixer:     "https://media.base44.com/images/public/6b0f65106dbc6eda104392da/1b59ab9a3aa2899e3c8c195e4105e01f_generated_c08a34fe.png"
+  }
+};
+/* Seção "Mundo Gay FM": onde mais a rádio toca */
+const MUNDO = {
+  apple: "https://music.apple.com/es/station/gay-fm-brasil/ra.1886941270",
+  apk:   "https://drive.google.com/uc?export=download&id=1FpE_txS14XzyuMXWtsPMDfxLCSgktoPb",
+  apps: [
+    ["Apple Music",         "https://music.apple.com/es/station/gay-fm-brasil/ra.1886941270", true],
+    ["Radio.net",           "https://www.radio.net/s/gayfmbrasil"],
+    ["Online Radio Box",    "https://onlineradiobox.com/br/gay/"],
+    ["Online Radio BR",     "https://online.radio.br/radio/50677/gay_fm_brasil"],
+    ["Radio Online Brasil", "https://radiosonlinebrasil.com.br/radios/sp/gay-fm-brasil/"],
+    ["Radios.com.br",       "https://www.radios.com.br/aovivo/radio-gay-fm-brasil/283020"],
+    ["Radio Browser",       "https://www.radio-browser.info/history/02009a93-fb98-40cc-bce8-203fb239f372"],
+    ["TuneIn",              "https://tunein.com/radio/Gay-FM-Brasil-s354246/"]
+  ],
+  diretorios: [
+    ["Streema",            "https://streema.com/radios/GAY_FM_Brasil"],
+    ["RadioGuide",         "https://www.radioguide.fm/internet-radio-brasil/gay-fm-brasil"],
+    ["RadioAoVivo.net",    "https://radiosaovivo.net/radio-gay-fm-brasil/"],
+    ["RadiosNet",          "https://www.radios.com.br/aovivo/radio-gay-fm-brasil/283020"],
+    ["CXRadio",            "https://www.cxradio.com.br/radio/gay-fm-brasil"],
+    ["Radio.Garden",       "http://radio.garden/listen/radio-gay-fm-brasil/nGiy6sOe"],
+    ["myTuner-Radio",      "https://mytuner-radio.com/radio/gay-fm-brasil-519011/"],
+    ["Ouvir Radio Online", "https://ouvirradioonline.com.br/radio-gay-fm-brasil"]
+  ],
+  formatos: [
+    ["📻", "FORMATO .M3U", "UNIVERSAL",       "https://gayfmbr.mooo.com/public/gay_fm_br/playlist.m3u"],
+    ["🎵", "FORMATO .PLS", "WINAMP / VLC",    "https://gayfmbr.mooo.com/public/gay_fm_br/playlist.pls"],
+    ["💻", "FORMATO .ASX", "WINDOWS MEDIA",   "https://gayfmbr.mooo.com/public/gay_fm_br/playlist.asx"]
+  ]
+};
+const PROGRAMACAO = [
+  { ini: 0,  fim: 6,  nome: "Madrugada Neon",  quem: "Seleção da casa", tipo: "Automático" },
+  { ini: 6,  fim: 9,  nome: "Bom Dia, Bicha!", quem: "Nanda Rios",      tipo: "Ao vivo" },
+  { ini: 9,  fim: 12, nome: "Manhã Arco-Íris", quem: "Luan Prisma",     tipo: "Ao vivo" },
+  { ini: 12, fim: 15, nome: "Almoço Pop",      quem: "Valentina Cruz",  tipo: "Ao vivo" },
+  { ini: 15, fim: 18, nome: "Tarde Deluxe",    quem: "Rafa Monteiro",   tipo: "Ao vivo" },
+  { ini: 18, fim: 21, nome: "Hora do Rush",    quem: "Luan Prisma",     tipo: "Ao vivo" },
+  { ini: 21, fim: 24, nome: "Club Night",      quem: "Set da casa",     tipo: "Automático" }
+];
+</script>
+<style>
+:root{
+  --bg:#09090b; --card:#131316; --card2:#18181c; --line:#26262c;
+  --txt:#f4f4f9; --mut:#9a9aa6; --lime:#ccff00; --pink:#ff007a;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --sans:Manrope,ui-sans-serif,system-ui,sans-serif;
+  --rainbow:linear-gradient(90deg,#ff007a,#ff8a00,#ccff00,#00e0a4,#00b3ff,#7000ff,#ff007a);
+}
+/* arco-íris que se move (o visual novo da rádio) */
+@keyframes rainbowMove{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.rb{background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite;color:#0a0a0c}
+.rbt{background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
+.rb-line{height:2px;background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.5;padding-bottom:88px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.kicker.pink{color:var(--pink)} .kicker.lime{color:var(--lime)}
+.h2{font-family:var(--display);font-weight:800;font-size:clamp(44px,7vw,84px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase}
+.sec{padding:110px 0;border-top:1px solid #17171b}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin:14px 0 44px}
+.sec-head p{max-width:300px;color:var(--mut);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 26px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn.lime{background:var(--lime);color:#0a0a0a}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{border:1px solid #3a3a42;color:var(--txt)}
+.btn svg{width:14px;height:14px}
+
+/* topo */
+header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(9,9,11,.82);backdrop-filter:blur(14px);border-bottom:1px solid #1c1c21}
+header::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite}
+.nav{height:68px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em;font-size:14px}
+.logo i{width:36px;height:36px;border-radius:50%;background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite;display:grid;place-items:center}
+.logo i::after{content:"";width:10px;height:10px;border-radius:50%;background:#0a0a0a}
+.logo b{background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu{display:flex;gap:32px}
+.menu a{font-size:11.5px;font-weight:700;letter-spacing:.2em;color:#a8a8b3;text-transform:uppercase}
+.menu a:hover{color:var(--txt)}
+.nav .btn{height:40px;padding:0 20px}
+
+/* capa */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,11,.95) 0%,rgba(9,9,11,.6) 45%,rgba(60,0,80,.35) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 40%)}
+.hero .wrap{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
+.live{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,0,122,.6);background:rgba(255,0,122,.12);color:#ff4d9d;font-size:10.5px;font-weight:800;letter-spacing:.18em}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pink);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.live span{font-size:10.5px;font-weight:700;letter-spacing:.2em;color:var(--mut)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(72px,12.5vw,160px);line-height:.86;letter-spacing:-.04em}
+h1 span,h1 em{display:block;width:fit-content;padding-right:.06em}
+h1 em{font-family:var(--serif);font-weight:400;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;margin-top:.04em}
+.bigplay{display:flex;align-items:center;gap:22px}
+.bigplay button{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .3s;box-shadow:0 0 40px rgba(255,0,122,.35)}
+.bigplay button:hover{transform:scale(1.05)}
+.bigplay button svg{width:40px;height:40px;fill:#0a0a0c;margin-left:6px}
+.bigplay button.on svg{margin-left:0}
+.bigplay b{display:block;font-size:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.bigplay small{margin-top:4px!important}
+.pedir-pill{display:inline-block;margin-top:26px;padding:10px 20px;border-radius:999px;border:1px solid #3a3a42;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.pedir-pill:hover{border-color:var(--pink)}
+.hero p.lead{margin:34px 0 30px;font-size:19px;max-width:520px;color:#d6d6de}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero small{display:block;margin-top:16px;color:var(--mut);font-size:12px}
+.np{background:rgba(19,19,22,.85);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(8px)}
+.np .row{display:flex;gap:16px;align-items:center}
+.np img{width:78px;height:78px;border-radius:14px;object-fit:cover;background:#222}
+.np .t{font-weight:800;font-size:16px;line-height:1.25;word-break:break-word}
+.np .a{color:var(--mut);font-size:13px;margin-top:2px}
+.np .foot{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.16em;color:var(--mut);font-weight:700}
+.np .foot b{color:var(--lime)}
+
+/* faixa */
+.ticker{background:var(--lime);color:#0a0a0a;overflow:hidden;white-space:nowrap;padding:14px 0}
+.ticker div{display:inline-block;animation:tick 40s linear infinite;font-weight:800;letter-spacing:.24em;font-size:13px}
+.ticker span{margin:0 26px} .ticker i{color:var(--pink);font-style:normal}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* programação */
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 24px 30px;position:relative}
+.prog .top{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);letter-spacing:.14em;font-family:ui-monospace,Consolas,monospace;text-transform:uppercase}
+.prog h3{font-family:var(--display);font-weight:800;font-size:25px;margin:30px 0 4px;letter-spacing:-.01em}
+.prog p{color:var(--mut);font-size:14px}
+.prog .bar{height:2px;background:var(--line);margin-top:24px;border-radius:2px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--pink);width:0}
+.prog.on{background:#1e0716;border-color:var(--pink)}
+.prog.on{background:#141418;border-color:transparent;box-shadow:0 0 0 1px rgba(255,138,0,.55),0 0 30px rgba(255,0,122,.12)}
+.prog.on .tag{background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite;color:#0a0a0a;padding:4px 10px;border-radius:999px;font-weight:800;font-family:var(--sans)}
+.prog.on .bar i{background:var(--rainbow);background-size:300% auto;animation:rainbowMove 6s linear infinite}
+
+/* mundo */
+.mundo-h{text-align:center;margin-bottom:40px}
+.mundo-h h2{font-family:var(--display);font-weight:800;font-style:italic;font-size:clamp(40px,6vw,64px);letter-spacing:-.03em;text-transform:uppercase;display:inline-block;padding-right:.1em}
+.mundo-h p{font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--mut);margin-top:6px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+.box h3{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.18em;margin-bottom:12px}
+.box > p{color:var(--mut);font-size:13px;margin-bottom:18px}
+.app{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #1d1d22;font-size:14.5px}
+.app:last-child{border:0}
+.app a{text-transform:uppercase;padding:6px 14px;border-radius:999px;border:1px solid #34343b;font-size:10px;font-weight:800;letter-spacing:.16em}
+.app a:hover{border-color:var(--lime);color:var(--lime)}
+.app a.destaque{background:#fff;color:#0a0a0a;border-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips a{padding:9px 16px;border-radius:999px;border:1px solid #34343b;font-size:10.5px;font-weight:800;letter-spacing:.14em}
+.chips a:hover{border-color:var(--pink);color:#fff;background:rgba(255,0,122,.12)}
+.players{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:40px 32px 32px;text-align:center}
+.players h3{font-size:18px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;display:inline-block}
+.players > p{font-size:10.5px;font-weight:700;letter-spacing:.2em;color:var(--mut);margin:6px 0 28px}
+.fmt{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fmt a,.extra a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 16px;border-radius:18px;background:#0e0e11;border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.fmt a:hover,.extra a:hover{border-color:#ff8a00;transform:translateY(-2px)}
+.fmt .ico,.extra .ico{font-size:26px;line-height:1}
+.fmt b,.extra b{font-size:12px;font-weight:800;letter-spacing:.14em}
+.fmt span,.extra span{font-size:10px;letter-spacing:.16em;color:var(--mut);font-weight:700}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.extra h4{font-size:13px;font-weight:800;letter-spacing:.14em;margin-bottom:2px}
+.extra h4.r{color:#ff3b6b} .extra h4.g{color:#2bd94a}
+.extra .sub{font-size:10px;letter-spacing:.2em;color:var(--mut);font-weight:700;margin-bottom:12px}
+.extra a{flex-direction:row;justify-content:center;gap:12px;padding:16px}
+.extra a div{text-align:left;display:flex;flex-direction:column}
+.aviso{font-size:10.5px;color:#6b6b76;margin-top:22px;letter-spacing:.06em}
+.conect{text-align:center;font-size:10.5px;letter-spacing:.3em;color:#55555e;font-weight:700;margin-top:40px}
+.radio .foto{position:relative}
+.radio .foto figcaption{position:absolute;left:24px;bottom:22px;font-family:var(--serif);font-style:italic;font-size:22px;color:var(--lime)}
+
+/* locutores */
+.locs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.loc{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);aspect-ratio:380/420;background:var(--card)}
+.loc img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.loc:hover img{transform:scale(1.04)}
+.loc::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,9,11,.95) 8%,rgba(9,9,11,.2) 50%,transparent 70%)}
+.loc .info{position:absolute;left:24px;right:24px;bottom:24px;z-index:1}
+.loc h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:34px;margin:6px 0 8px}
+.loc p{color:#c4c4cc;font-size:14px}
+.club{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.club .txt{padding:48px 40px;display:flex;flex-direction:column;justify-content:center}
+.club h3{font-family:var(--display);font-weight:800;font-size:46px;letter-spacing:-.03em;margin:10px 0 12px}
+.club p{color:var(--mut);max-width:420px}
+.club img{width:100%;height:100%;object-fit:cover;min-height:300px}
+
+/* pedidos */
+.pedidos{display:grid;grid-template-columns:1.1fr 1fr;gap:48px}
+.pedidos .intro{color:#c4c4cc;font-size:17px;max-width:470px;margin:6px 0 34px}
+form .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.2em;color:var(--mut);margin:0 0 8px;text-transform:uppercase}
+.field{margin-bottom:18px}
+input,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--txt);font:inherit;font-size:15px;outline:none}
+input:focus,textarea:focus{border-color:var(--pink)}
+textarea{min-height:90px;resize:vertical}
+.ok{margin-left:14px;color:var(--lime);font-size:13px;font-weight:700}
+.ultimos{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 30px;max-height:560px;overflow:auto}
+.ultimos h4{font-size:11px;letter-spacing:.2em;color:var(--mut);margin-bottom:8px}
+.ped{padding:16px 0;border-bottom:1px solid var(--line)}
+.ped:last-child{border:0}
+.ped b{display:block;font-size:15.5px}
+.ped span{font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.ped q{display:block;color:#c4c4cc;font-size:13px;margin-top:4px;font-style:italic}
+
+/* músicas */
+.busca{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.busca input{max-width:380px}
+.busca small{color:var(--mut);font-size:11px;letter-spacing:.18em;font-weight:700}
+.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.mus{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #1d1d22;min-height:72px}
+.mus div{min-width:0}
+.mus b{display:block;font-family:var(--display);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus span{font-size:10.5px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.pedir{flex:none;height:34px;padding:0 16px;border-radius:999px;border:1px solid #34343b;font-size:10.5px;font-weight:800;letter-spacing:.16em}
+.pedir:hover{border-color:var(--lime);color:var(--lime)}
+.pedir.feito{background:var(--lime);color:#0a0a0a;border-color:var(--lime)}
+.pedir.erro{border-color:var(--pink);color:var(--pink)}
+.vazio{color:var(--mut);padding:30px 0}
+
+/* a rádio */
+.radio{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.radio img{border-radius:24px;border:1px solid var(--line);aspect-ratio:4/5;object-fit:cover;width:100%}
+.radio p{color:#c4c4cc;font-size:17px;margin-top:20px}
+.tags{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}
+.tags span{border:1px solid #3a3a42;border-radius:999px;padding:8px 16px;font-size:10.5px;font-weight:800;letter-spacing:.18em}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border-top:1px solid var(--line);padding-top:28px}
+.nums b{display:block;font-family:var(--display);font-weight:800;font-size:44px;color:var(--lime);letter-spacing:-.03em}
+.nums span{font-size:10.5px;letter-spacing:.16em;color:var(--mut);font-weight:700}
+
+/* rodapé */
+footer{border-top:1px solid #17171b;padding:70px 0 40px}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+.fgrid h5{font-size:10.5px;letter-spacing:.2em;color:var(--mut);margin-bottom:16px}
+.fgrid a{display:block;margin-bottom:10px;color:#d0d0d8;font-size:14px}
+.fgrid a:hover{color:var(--lime)}
+.fgrid .slogan{font-family:var(--serif);font-style:italic;font-size:28px;margin-top:16px}
+.copy{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid #17171b;font-size:10.5px;letter-spacing:.18em;color:#6b6b76;font-weight:700}
+
+/* player fixo */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:60;height:72px;background:rgba(9,9,11,.92);backdrop-filter:blur(14px);border-top:1px solid #1c1c21}
+.player .wrap{height:100%;display:flex;align-items:center;gap:20px}
+.play{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .15s}
+.play:hover{transform:scale(1.06)}
+.play svg{width:18px;height:18px;fill:#0a0a0c}
+.eq{display:flex;gap:3px;align-items:flex-end;height:16px;width:22px;flex:none}
+.eq i{width:3px;background:var(--lime);height:30%;border-radius:1px}
+.eq i:nth-child(2){background:var(--pink)} .eq i:nth-child(4){background:#7a3cff}
+.tocando .eq i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s} .eq i:nth-child(3){animation-delay:-.6s} .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{from{height:20%}to{height:100%}}
+.pl-txt{min-width:0;flex:1}
+.pl-txt small{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--lime)}
+.pl-txt div{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-txt div span{color:var(--mut)}
+.vol{display:flex;align-items:center;gap:10px}
+.vol svg{width:16px;height:16px;stroke:var(--mut)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:110px;height:4px;padding:0;border:0;border-radius:4px;background:linear-gradient(var(--lime),var(--lime)) 0/var(--v,80%) 100% no-repeat,#2a2a30}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--lime)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--lime)}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px}
+  .menu{display:none}
+  .hero .wrap,.pedidos,.radio,.club,.lista{grid-template-columns:minmax(0,1fr)}
+  .busca{flex-direction:column;align-items:flex-start}
+  .grade,.locs{grid-template-columns:1fr}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:14px}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .mgrid,.extra,.fmt{grid-template-columns:1fr}
+  .bigplay button{width:84px;height:84px}
+  .vol{display:none}
+  .sec{padding:80px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#topo" class="logo"><i></i>GAY FM <b>BRASIL</b></a>
+    <nav class="menu">
+      <a href="#topo">No ar</a><a href="#programacao">Programação</a><a href="#locutores">Locutores</a>
+      <a href="#musicas">Músicas</a><a href="#pedidos">Pedidos</a><a href="#a-radio">A rádio</a><a href="#mundo">Mundo</a>
+    </nav>
+    <button class="btn rb" data-play><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 4l14 8-14 8z"/></svg><span class="lbl">Ouvir</span></button>
+  </div>
+</header>
+
+<section class="hero" id="topo">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="wrap">
+    <div>
+      <div class="live"><span class="pill">AO VIVO 24H</span><span>RÁDIO ONLINE · BRASIL</span></div>
+      <h1><span class="rbt">GAY FM</span><em class="rbt">Brasil</em></h1>
+      <p class="lead">Dá o play e vem brilhar! Pop, eletrônica e as divas de sempre, 24 horas no ar — a pista é sua.</p>
+      <div class="bigplay">
+        <button class="rb" data-play aria-label="Ouvir a rádio ao vivo"><svg viewBox="0 0 24 24" class="ico-play"><path d="M6 3l14 9-14 9z"/></svg></button>
+        <div><b class="lbl">Ouvir ao vivo</b><small>Transmissão contínua · qualidade alta</small></div>
+      </div>
+      <a class="pedir-pill" href="#pedidos">Pedir música</a>
+    </div>
+    <div class="np">
+      <div class="kicker pink" style="margin-bottom:14px">Tocando agora</div>
+      <div class="row">
+        <img id="npArt" alt="">
+        <div style="min-width:0"><div class="t" id="npTitle">Carregando…</div><div class="a" id="npArtist">GAY FM BRASIL</div></div>
+      </div>
+      <div class="foot"><span id="npProg">—</span><span><b id="npOuvintes">–</b> OUVINDO</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker"><div id="ticker"></div></div>
+
+<section class="sec" id="programacao">
+  <div class="wrap">
+    <div class="kicker pink">Grade do dia</div>
+    <div class="sec-head"><h2 class="h2 rbt">Programação</h2><p>Horário de Brasília. A programação ao vivo se repete todos os dias — a madrugada é sempre da música.</p></div>
+    <div class="grade" id="grade"></div>
+  </div>
+</section>
+
+<section class="sec" id="locutores">
+  <div class="wrap">
+    <div class="kicker lime">Quem segura o microfone</div>
+    <div class="sec-head"><h2 class="h2 rbt">Locutores</h2><p>Vozes que fazem a rádio acontecer, todos os dias, ao vivo.</p></div>
+    <div class="locs">
+      <article class="loc"><img data-img="nanda" alt="Retrato de Nanda Rios"><div class="info"><div class="kicker lime">Bom Dia, Bicha! · 06h às 09h</div><h3>Nanda Rios</h3><p>Acorda o Brasil com deboche, pop e notícia boa antes do primeiro café.</p></div></article>
+      <article class="loc"><img data-img="luan" alt="Retrato de Luan Prisma"><div class="info"><div class="kicker lime">Manhã Arco-Íris · 09h às 12h</div><h3>Luan Prisma</h3><p>Curadoria de pop nacional, funk e house — com aquele comentário que ninguém pediu.</p></div></article>
+      <article class="loc"><img data-img="valentina" alt="Retrato de Valentina Cruz"><div class="info"><div class="kicker lime">Almoço Pop · 12h às 15h</div><h3>Valentina Cruz</h3><p>Clássicos dos anos 2000, divas eternas e histórias que só ela conta.</p></div></article>
+    </div>
+    <div class="club">
+      <div class="txt"><div class="kicker pink">21h às 00h · Set da casa</div><h3>Club Night</h3><p>Duas horas de set contínuo, sem intervalo e sem locução. House, disco e pop de pista para fechar o dia dançando — do jeito que a gente gosta.</p></div>
+      <img data-img="mixer" alt="Mãos operando uma mesa de mixagem sob luz magenta">
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="pedidos">
+  <div class="wrap pedidos">
+    <div>
+      <div class="kicker pink">A rádio é sua</div>
+      <h2 class="h2 rbt" style="margin:14px 0 18px">Pede a sua</h2>
+      <p class="intro">Manda a música que você quer ouvir, o recado pra quem você ama ou aquele hit que só você lembra. A produção lê tudo e coloca no ar durante os programas ao vivo.</p>
+      <form id="form">
+        <div class="two">
+          <div class="field"><label for="fNome">Seu nome</label><input id="fNome" required placeholder="Como te chamamos?"></div>
+          <div class="field"><label for="fCidade">Cidade</label><input id="fCidade" placeholder="De onde você ouve?"></div>
+        </div>
+        <div class="field"><label for="fMusica">Música e artista</label><input id="fMusica" required placeholder="Ex.: Pabllo Vittar — Ai Ai Ai"></div>
+        <div class="field"><label for="fRecado">Recado (opcional)</label><textarea id="fRecado" placeholder="Um beijo, um pedido de desculpa, uma declaração…"></textarea></div>
+        <button class="btn pink" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar pedido</button><span class="ok" id="ok"></span>
+      </form>
+    </div>
+    <div class="ultimos"><h4>ÚLTIMOS PEDIDOS</h4><div id="ultimos"></div></div>
+  </div>
+</section>
+
+<section class="sec" id="musicas">
+  <div class="wrap">
+    <div class="kicker lime">Biblioteca no ar</div>
+    <div class="sec-head"><h2 class="h2 rbt">Escolhe a tua</h2><p>Tudo que está liberado na biblioteca da rádio. Acha a música, clica em pedir e ela entra na fila da produção.</p></div>
+    <div class="busca"><input id="busca" placeholder="Buscar música ou artista…"><small id="contagem">CARREGANDO…</small></div>
+    <div class="lista" id="lista"></div>
+  </div>
+</section>
+
+<section class="sec" id="a-radio">
+  <div class="wrap radio">
+    <figure class="foto"><img data-img="mixer" alt="Mesa de som da GAY FM BRASIL iluminada em rosa e verde-limão"><figcaption>Desde a primeira batida.</figcaption></figure>
+    <div>
+      <div class="kicker pink">A rádio</div>
+      <h2 class="h2 rbt" style="margin-top:14px;font-size:clamp(40px,5.5vw,68px)">Feita por<br>gente como você</h2>
+      <p>A GAY FM BRASIL nasceu para dar voz à comunidade LGBTQIA+ brasileira — e para tocar a música que faz a gente se sentir em casa. Aqui não existe playlist engessada nem horário para existir: a programação é feita por pessoas da comunidade, para a comunidade.</p>
+      <p>Se tem batida e tem orgulho, toca aqui. A trilha é a nossa: das divas que nos criaram aos hits que estão bombando agora.</p>
+      <div class="tags"><span>POP E HITS ATUAIS</span><span>ELETRÔNICA E DANCE</span><span>CLÁSSICOS E DIVAS</span></div>
+      <div class="nums"><div><b>24h</b><span>NO AR, TODOS OS DIAS</span></div><div><b>100%</b><span>MÚSICA, SEM ENROLAÇÃO</span></div><div><b>BR</b><span>FEITA NO BRASIL</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="mundo">
+  <div class="wrap">
+    <div class="mundo-h"><h2 class="rbt">Mundo Gay FM</h2><p>A RÁDIO QUE NÃO TEM FRONTEIRAS</p></div>
+    <div class="mgrid">
+      <div class="box">
+        <h3>📱 NOS APPS</h3>
+        <div id="apps"></div>
+      </div>
+      <div class="box">
+        <h3>🌍 DIRETÓRIOS WEB</h3>
+        <p>Estamos espalhando a nossa vibe pelos maiores portais de rádio do mundo.</p>
+        <div class="chips" id="diretorios"></div>
+      </div>
+    </div>
+    <div class="players">
+      <h3 class="rbt">Ouça no seu player favorito</h3>
+      <p>BAIXE A PLAYLIST OFICIAL E LEVE A RÁDIO PARA O SEU DESKTOP</p>
+      <div class="fmt" id="formatos"></div>
+      <div class="extra">
+        <div><h4 class="r">USUÁRIO APPLE?</h4><div class="sub">OUÇA VIA APPLE MUSIC</div>
+          <a data-link="apple" target="_blank" rel="noopener"><span class="ico">🍎</span><div><b>APPLE MUSIC</b><span>ESTAÇÃO OFICIAL</span></div></a></div>
+        <div><h4 class="g">BETA TESTER</h4><div class="sub">APP ANDROID OFICIAL</div>
+          <a data-link="apk" target="_blank" rel="noopener"><span class="ico">🤖</span><div><b>BAIXAR APK (BETA)</b><span>INSTALAÇÃO DIRETA</span></div></a></div>
+      </div>
+      <p class="aviso">* O APK do Android pode solicitar permissão de "fontes desconhecidas".</p>
+    </div>
+    <p class="conect">GAY FM BRASIL • CONECTANDO O ORGULHO</p>
+  </div>
+</section>
+
+<div class="rb-line"></div>
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a href="#topo" class="logo"><i></i>GAY FM <b>BRASIL</b></a><div class="slogan">A rádio que toca o orgulho.</div></div>
+      <div><h5>NAVEGAR</h5><a href="#topo">No ar</a><a href="#programacao">Programação</a><a href="#locutores">Locutores</a><a href="#musicas">Músicas</a><a href="#a-radio">A rádio</a><a href="#mundo">Mundo</a></div>
+      <div><h5>PARTICIPE</h5><a href="#pedidos">Pedir música</a><a href="#pedidos">Mandar recado</a><a data-rede="site">Site oficial</a></div>
+      <div><h5>REDES</h5><a data-rede="instagram">Instagram</a><a data-rede="tiktok">TikTok</a><a data-rede="youtube">YouTube</a></div>
+    </div>
+    <div class="copy"><span>© <span id="ano"></span> GAY FM BRASIL</span><span>FEITO COM ORGULHO NO BRASIL</span></div>
+  </div>
+</footer>
+
+<div class="player" id="player">
+  <div class="wrap">
+    <button class="play rb" data-play aria-label="Tocar"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <div class="eq"><i></i><i></i><i></i><i></i></div>
+    <div class="pl-txt"><small>GAY FM BRASIL</small><div id="plSong">—</div></div>
+    <div class="vol"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7"/></svg><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const API = `${CONFIG.azuracast}/api`;
+
+/* imagens e links */
+$("#heroBg").style.backgroundImage = `url("${CONFIG.img.capa}")`;
+document.querySelectorAll("[data-img]").forEach(i => i.src = CONFIG.img[i.dataset.img]);
+document.querySelectorAll("[data-rede]").forEach(a => { a.href = CONFIG.redes[a.dataset.rede] || "#"; a.target = "_blank"; a.rel = "noopener"; });
+$("#ano").textContent = new Date().getFullYear();
+
+/* mundo gay fm */
+const ext = 'target="_blank" rel="noopener"';
+$("#apps").innerHTML = MUNDO.apps.map(([n,u,d]) => `<div class="app"><span>${esc(n)}</span><a class="${d?"destaque":""}" href="${esc(u)}" ${ext}>${d?"Ouvir agora":"Ouvir"}</a></div>`).join("");
+$("#diretorios").innerHTML = MUNDO.diretorios.map(([n,u]) => `<a href="${esc(u)}" ${ext}>${esc(n.toUpperCase())}</a>`).join("");
+$("#formatos").innerHTML = MUNDO.formatos.map(([i,t,s,u]) => `<a href="${esc(u)}" ${ext}><span class="ico">${i}</span><b>${t}</b><span>${s}</span></a>`).join("");
+document.querySelectorAll("[data-link]").forEach(a => a.href = MUNDO[a.dataset.link]);
+
+/* faixa que corre */
+const palavras = ["ORGULHO","MÚSICA","COMUNIDADE","24H NO AR","FEITA NO BRASIL","SEM PAUSA"];
+const bloco = palavras.map(p => `<span>${p}</span><i>✦</i>`).join("");
+$("#ticker").innerHTML = bloco.repeat(8);
+
+/* programação: hora de Brasília */
+function horaBrasilia(){
+  const p = new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+  const h = +p.find(x=>x.type==="hour").value % 24, m = +p.find(x=>x.type==="minute").value;
+  return h + m/60;
+}
+const hh = n => String(n % 24).padStart(2,"0") + "h";
+function desenharGrade(){
+  const agora = horaBrasilia();
+  let atual = null;
+  $("#grade").innerHTML = PROGRAMACAO.map(p => {
+    const on = agora >= p.ini && agora < p.fim;
+    if (on) atual = p;
+    const pct = on ? ((agora - p.ini) / (p.fim - p.ini) * 100).toFixed(1) : 0;
+    return `<div class="prog${on?" on":""}"><div class="top"><span>${hh(p.ini)} — ${hh(p.fim)}</span><span class="tag">${on?"NO AR":p.tipo}</span></div>
+      <h3>${esc(p.nome)}</h3><p>${esc(p.quem)}</p><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("");
+  if (atual) $("#npProg").textContent = `${atual.nome.toUpperCase()} · ${atual.quem.toUpperCase()}`;
+}
+desenharGrade(); setInterval(desenharGrade, 60000);
+
+/* player */
+const audio = $("#audio");
+let tocando = false;
+function atualizarBotoes(){
+  document.body.classList.toggle("tocando", tocando);
+  $("#player").classList.toggle("tocando", tocando);
+  $("#playIco").innerHTML = tocando ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>';
+  document.querySelectorAll(".ico-play").forEach(s => s.innerHTML = tocando ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M6 3l14 9-14 9z"/>');
+  document.querySelectorAll(".bigplay button").forEach(b => b.classList.toggle("on", tocando));
+  document.querySelectorAll("[data-play] .lbl").forEach(l => l.dataset.orig ??= l.textContent);
+  document.querySelectorAll("[data-play] .lbl").forEach(l => l.textContent = tocando ? "Pausar" : l.dataset.orig);
+}
+async function alternar(){
+  if (tocando){ audio.pause(); audio.removeAttribute("src"); audio.load(); tocando = false; }
+  else {
+    audio.src = CONFIG.stream + "?t=" + Date.now();   // sempre pega o ao vivo, sem atraso
+    try { await audio.play(); tocando = true; } catch(e){ tocando = false; $("#plSong").textContent = "Não deu para tocar agora — tenta de novo."; }
+  }
+  atualizarBotoes();
+}
+document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", alternar));
+const vol = $("#vol");
+const setVol = () => { audio.volume = vol.value/100; vol.style.setProperty("--v", vol.value + "%"); };
+vol.addEventListener("input", setVol); setVol();
+
+/* tocando agora (AzuraCast) */
+async function nowPlaying(){
+  try{
+    const j = await (await fetch(`${API}/nowplaying/${CONFIG.estacao}`)).json();
+    const s = j.now_playing.song;
+    $("#npTitle").textContent = s.title || s.text;
+    $("#npArtist").textContent = s.artist || "GAY FM BRASIL";
+    if (s.art) $("#npArt").src = s.art;
+    $("#npOuvintes").textContent = j.listeners?.current ?? "–";
+    $("#plSong").innerHTML = `${esc(s.title || s.text)} <span>— ${esc(s.artist || "GAY FM BRASIL")}</span>`;
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({title:s.title||s.text, artist:s.artist||"GAY FM BRASIL", artwork:s.art?[{src:s.art}]:[]});
+  }catch(e){ $("#npTitle").textContent = "GAY FM BRASIL"; }
+}
+nowPlaying(); setInterval(nowPlaying, 15000);
+
+/* biblioteca + pedir (pedido de música do AzuraCast) */
+let musicas = [];
+function desenharLista(){
+  const q = $("#busca").value.trim().toLowerCase();
+  const f = musicas.filter(m => (m.song.text + " " + m.song.artist).toLowerCase().includes(q));
+  $("#contagem").textContent = `${f.length} DE ${musicas.length} MÚSICAS`;
+  $("#lista").innerHTML = f.length ? f.map(m => `<div class="mus"><div><b title="${esc(m.song.title)}">${esc(m.song.title || m.song.text)}</b>${m.song.artist?`<span>${esc(m.song.artist)}</span>`:""}</div>
+      <button class="pedir" data-req="${esc(m.request_id)}">Pedir</button></div>`).join("")
+    : `<p class="vazio">Nenhuma música encontrada.</p>`;
+}
+async function carregarMusicas(){
+  try{
+    musicas = await (await fetch(`${API}/station/${CONFIG.estacao}/requests`)).json();
+    musicas.sort((a,b) => (a.song.title||a.song.text).localeCompare(b.song.title||b.song.text, "pt", {sensitivity:"base"}));
+    desenharLista();
+  }catch(e){ $("#contagem").textContent = "BIBLIOTECA FORA DO AR"; }
+}
+$("#busca").addEventListener("input", desenharLista);
+$("#lista").addEventListener("click", async e => {
+  const b = e.target.closest(".pedir"); if (!b || b.disabled) return;
+  b.disabled = true; b.textContent = "…";
+  try{
+    const r = await fetch(`${API}/station/${CONFIG.estacao}/request/${b.dataset.req}`, {method:"POST"});
+    const j = await r.json().catch(()=>({}));
+    if (r.ok && j.success !== false){ b.textContent = "Na fila ✓"; b.classList.add("feito"); }
+    else { b.textContent = "Agora não"; b.classList.add("erro"); b.title = j.message || ""; setTimeout(()=>{b.disabled=false;b.textContent="Pedir";b.classList.remove("erro")},4000); }
+  }catch(err){ b.textContent = "Erro"; b.classList.add("erro"); setTimeout(()=>{b.disabled=false;b.textContent="Pedir";b.classList.remove("erro")},4000); }
+});
+carregarMusicas();
+
+/* pedidos com recado */
+const CHAVE = "gayfm_pedidos";
+const lerPedidos = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || "[]"); } catch(e){ return []; } };
+const salvarPedidos = p => { try { localStorage.setItem(CHAVE, JSON.stringify(p)); } catch(e){} };
+function desenharPedidos(){
+  const p = lerPedidos();
+  $("#ultimos").innerHTML = p.length ? p.slice(0,20).map(x => `<div class="ped"><b>${esc(x.musica)}</b><span>${esc(x.nome)}${x.cidade?" · "+esc(x.cidade):""}</span>${x.recado?`<q>${esc(x.recado)}</q>`:""}</div>`).join("")
+    : `<p class="vazio">Ainda não chegou nenhum pedido. Seja a primeira pessoa!</p>`;
+}
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pedido = { nome:$("#fNome").value.trim(), cidade:$("#fCidade").value.trim(), musica:$("#fMusica").value.trim(), recado:$("#fRecado").value.trim(), quando:new Date().toISOString() };
+  if (CONFIG.pedidosEndpoint){
+    try{ await fetch(CONFIG.pedidosEndpoint, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify(pedido)}); }
+    catch(err){ $("#ok").textContent = "Não foi enviado — tenta de novo."; return; }
+  }
+  salvarPedidos([pedido, ...lerPedidos()].slice(0,50));
+  e.target.reset(); desenharPedidos();
+  $("#ok").textContent = "Pedido enviado! 💖"; setTimeout(()=>$("#ok").textContent="", 4000);
+});
+desenharPedidos();
+</script>
+</body>
+</html>
